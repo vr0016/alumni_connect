@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import person_card %}{% block body %}
+<h1>Hello, {{ me.name.split()[0] }}</h1>
+{% if incomplete %}<div class="flash">Your profile is incomplete. <a href="{{ url_for('edit_profile') }}">Add your {{ 'skills and target role' if me.role=='student' else 'company and role' }}</a> to get {{ 'better mentor matches' if me.role=='student' else 'found by students' }}.</div>{% endif %}
+{% if me.role == 'admin' %}<div class="card"><p>{{ waiting }} alumni account{{ '' if waiting==1 else 's' }} waiting for approval.</p><a class="btn" href="{{ url_for('admin') }}">Open admin</a></div>
+{% else %}
+<div class="cols"><div>
+ {% if me.role == 'student' %}<h2>Mentors that fit your goals</h2>
+  {% if recs %}<div class="grid">{% for r in recs %}{{ person_card(r) }}{% endfor %}</div>{% else %}<p class="mute">No verified alumni yet.</p>{% endif %}
+ {% else %}<h2>Waiting for your reply</h2>
+  {% for r in requests %}<div class="card row"><span><strong>{{ r.sname }}</strong> wants to connect</span><a class="btn small" href="{{ url_for('requests_page') }}">Review</a></div>{% else %}<p class="mute">No pending connection requests.</p>{% endfor %}
+ {% endif %}
+</div><div>
+ <h2>Mentorship</h2>
+ {% for m in mentorships %}<a class="card link" style="display:block;margin-bottom:.5rem;color:inherit" href="{{ url_for('mentorship_detail', mid=m.id) }}"><strong>{{ m.other }}</strong><div class="small mute">{{ 'Waiting for a reply' if m.status=='requested' else 'In progress' }}: {{ m.goal[:60] }}</div></a>{% else %}<p class="mute small">Nothing active yet.</p>{% endfor %}
+ <h2 style="margin-top:1.25rem">Upcoming events</h2>
+ {% for e in events %}<a class="card link" style="display:block;margin-bottom:.5rem;color:inherit" href="{{ url_for('event_detail', eid=e.id) }}"><strong>{{ e.title }}</strong><div class="small mute">{{ e.starts_at.replace('T',' ') }}</div></a>{% else %}<p class="mute small">No upcoming events.</p>{% endfor %}
+</div></div>{% endif %}{% endblock %}

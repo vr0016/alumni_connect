@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Ask{% endblock %}{% block body %}
+<h1>Ask the alumni network</h1>
+<p class="mute">Ask about people or events in plain language. Answers use only profiles and events in this portal, and every claim links to its source.
+<span class="tag {{ 'hit' if llm }}">{{ 'AI answers on' if llm else 'Retrieval-only mode (no LLM key set)' }}</span></p>
+<div class="msgs" id="log" aria-live="polite" style="height:50vh">
+  <div class="msg">Hi, I can help you find alumni and events. Try one of the questions below.</div>
+</div>
+<div id="chips" style="margin:.6rem 0">
+  <button type="button" class="btn ghost small chip">Who works in healthcare AI?</button>
+  <button type="button" class="btn ghost small chip">Any upcoming webinars?</button>
+  <button type="button" class="btn ghost small chip">Who can guide me on higher studies abroad?</button>
+  <button type="button" class="btn ghost small chip">Alumni at Amazon in Bangalore</button>
+</div>
+<form id="f" class="search"><input id="q" autocomplete="off" maxlength="500" aria-label="Your question" placeholder="Ask a question, then follow up, e.g. &quot;and in Hyderabad?&quot;" required><button class="btn" id="go">Ask</button></form>
+<style>.src{font-size:.85rem;margin-top:.4rem}.src a{display:block;padding:.15rem 0}.msg a.cite{font-weight:700}.chip{margin:0 .3rem .3rem 0}</style>
+<script>
+const log=document.getElementById('log'),q=document.getElementById('q'),go=document.getElementById('go'),T='{{ csrf }}';
+let history=[];
+function add(cls,text,sources){
+  const d=document.createElement('div');d.className='msg'+(cls?' '+cls:'');
+  const byN={};(sources||[]).forEach(s=>byN[s.n]=s);
+  text.split(/(\[\d+\])/).forEach(part=>{
+    const m=part.match(/^\[(\d+)\]$/);
+    if(m&&byN[m[1]]){const a=document.createElement('a');a.href=byN[m[1]].url;a.textContent=part;a.className='cite';a.style.color=cls==='mine'?'#fff':'';d.appendChild(a)}
+    else d.appendChild(document.createTextNode(part))});
+  if(sources&&sources.length){const s=document.createElement('div');s.className='src';
+    const h=document.createElement('strong');h.textContent='Sources';s.appendChild(h);
+    sources.forEach(x=>{const a=document.createElement('a');a.href=x.url;a.textContent=`[${x.n}] ${x.title} (${x.sub})`+(x.cited?'':' - not cited');s.appendChild(a)});d.appendChild(s)}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+async function ask(text){
+  document.getElementById('chips').style.display='none';
+  add('mine',text);go.disabled=true;const wait=add('','Searching the network...');
+  try{
+    const r=await fetch('{{ url_for("ask_chat") }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':T},body:JSON.stringify({q:text,history})});
+    const j=await r.json();wait.remove();
+    if(!r.ok){add('',j.error||'Something went wrong. Try again.');return}
+    let a=j.answer;if(!j.grounded&&j.sources.length&&j.generation==='llm')a+='\n\n(This answer did not cite a source. Check the profiles below.)';
+    add('',a,j.sources);history.push({role:'user',content:text},{role:'assistant',content:j.answer});history=history.slice(-8);
+  }catch(e){wait.remove();add('','Could not reach the server. Check your connection and try again.')}
+  finally{go.disabled=false;q.focus()}}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=q.value.trim();if(t){q.value='';ask(t)}});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
+</script>{% endblock %}

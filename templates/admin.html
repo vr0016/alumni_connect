@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Admin</h1>
+<div class="stats">{% for k,v in stats.items() %}<div class="card"><div class="stat">{{ v }}</div>{{ k }}</div>{% endfor %}</div>
+<h2>Alumni waiting for approval</h2>
+{% for u in pending %}<div class="card row" style="margin-bottom:.6rem"><div><strong>{{ u.name }}</strong> <span class="mute small">{{ u.email }}</span><div class="small">{{ u.job_title }} {{ ('at ' ~ u.company) if u.company }}{% if u.batch %}, batch {{ u.batch }}{% endif %}</div></div>
+<div class="row"><form method="post" action="{{ url_for('admin_verify', uid=u.id, action='approve') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small">Approve</button></form>
+<form method="post" action="{{ url_for('admin_verify', uid=u.id, action='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger">Reject</button></form></div></div>
+{% else %}<div class="card">Nobody is waiting.</div>{% endfor %}<h2 style="margin-top:1.5rem">Data for Power BI</h2>
+<p class="mute small">Anonymous CSV exports (ids and attributes only; no emails, names or messages). Load them in Power BI Desktop with Get data > Text/CSV.</p>
+<p>{% for d in datasets %}<a class="btn ghost small" style="margin:0 .4rem .4rem 0" href="{{ url_for('admin_export', name=d) }}">{{ d }}.csv</a>{% endfor %}</p>{% endblock %}

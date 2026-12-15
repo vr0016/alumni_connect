@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Insights{% endblock %}{% block body %}
+<h1>Insights</h1>
+{% if url %}<p class="mute small">Interactive Power BI report built from anonymised portal data.</p>
+<iframe title="Alumni Connect insights (Power BI report)" src="{{ url }}" referrerpolicy="no-referrer" allowfullscreen style="width:100%;height:78vh;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+{% else %}<div class="card">No Power BI report is connected yet. An admin can set <code>POWERBI_EMBED_URL</code> to a Power BI "Publish to web" link. Until then, see <a href="{{ url_for('analytics') }}">Career paths</a> for built-in charts.</div>{% endif %}{% endblock %}

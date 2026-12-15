@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<h1>Host an event</h1>
+<form method="post" class="card" style="max-width:600px"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Title</label><input name="title" required>
+<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Type</label><select name="kind"><option>webinar</option><option>workshop</option><option>AMA</option><option>mock interviews</option><option>networking</option></select></div>
+<div><label>Starts at</label><input type="datetime-local" name="starts_at" required></div></div>
+<label>Meeting link</label><input name="link" type="url" placeholder="https://meet.google.com/...">
+<label>Seats (0 for unlimited)</label><input name="capacity" value="0" inputmode="numeric">
+<label>What will you cover?</label><textarea name="description"></textarea>
+<p><button class="btn">Publish event</button> <a href="{{ url_for('events') }}">Cancel</a></p></form>{% endblock %}

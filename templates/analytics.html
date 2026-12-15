@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<h1>Where MGIT alumni end up</h1>
+<div class="stats"><div class="card"><div class="stat">{{ total }}</div>verified alumni</div><div class="card"><div class="stat">{{ mentors }}</div>open to mentoring</div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
+<div class="card"><h3>Top companies</h3><canvas id="c1"></canvas></div>
+<div class="card"><h3>Career paths</h3><canvas id="c2"></canvas></div>
+<div class="card"><h3>Skills alumni list most</h3><canvas id="c3"></canvas></div>
+<div class="card"><h3>Alumni by batch</h3><canvas id="c4"></canvas></div></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const D={{ d|tojson }};const col=['#0F766E','#F2B134','#10243E','#5B8DB8','#B7C9D9','#D9822B'];
+const mk=(id,type,pairs,horiz)=>new Chart(document.getElementById(id),{type,data:{labels:pairs.map(p=>p[0]),datasets:[{data:pairs.map(p=>p[1]),backgroundColor:type==='doughnut'?col:'#0F766E'}]},
+ options:{indexAxis:horiz?'y':'x',plugins:{legend:{display:type==='doughnut'}},scales:type==='doughnut'?{}:{x:{ticks:{precision:0}},y:{ticks:{precision:0}}}}});
+mk('c1','bar',D.companies,true);mk('c2','doughnut',D.paths);mk('c3','bar',D.skills,true);mk('c4','bar',D.batches);
+</script>{% endblock %}

@@ -1,0 +1,13 @@
+{% macro person_card(r) %}
+{% set p = r.p %}
+<a class="card link" href="{{ url_for('alumni_detail', uid=p['id']) }}" style="display:block;color:inherit;text-decoration:none">
+  <h3>{{ p['name'] }}</h3>
+  <div>{{ p['job_title'] or 'Role not added' }}{% if p['company'] %} at <strong>{{ p['company'] }}</strong>{% endif %}</div>
+  <div class="mute small">{{ p['branch'] }}{% if p['batch'] %}, batch of {{ p['batch'] }}{% endif %}{% if p['location'] %}, {{ p['location'] }}{% endif %}</div>
+  {% if r.score is not none %}<div class="score" title="Match {{ r.score }}%"><i style="width:{{ [r.score,100]|min }}%"></i></div>{% endif %}
+  {% if r.why %}<div class="small mute">{% if r.score is not none %}Matched on: {% endif %}{{ r.why|join(', ') }}</div>{% endif %}
+  <div style="margin-top:.5rem">{% for s in (p['skills'] or '').split(',')[:4] if s.strip() %}<span class="tag">{{ s.strip() }}</span>{% endfor %}
+  {% if p['open_to_mentor'] %}<span class="tag hit">Open to mentoring</span>{% endif %}</div>
+</a>
+{% endmacro %}
+{% macro csrf_field() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}

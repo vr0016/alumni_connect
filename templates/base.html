@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Alumni Connect{% endblock %} | MGIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:wght@500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<nav><a class="brand" href="/">Alumni Connect</a>
+{% if me %}
+ {% if me.role != 'admin' %}<a href="{{ url_for('directory') }}">Directory</a><a href="{{ url_for('ask') }}">Ask</a>{% endif %}
+ {% if me.role == 'student' %}<a href="{{ url_for('resume') }}">Resume check</a>{% endif %}
+ <a href="{{ url_for('events') }}">Events</a>
+ {% if me.role != 'admin' %}<a href="{{ url_for('mentorship_list') }}">Mentorship{% if pending %}<span class="badge">{{ pending }}</span>{% endif %}</a>
+ <a href="{{ url_for('requests_page') }}">Requests</a><a href="{{ url_for('chat_list') }}">Messages{% if unread %}<span class="badge">{{ unread }}</span>{% endif %}</a>{% endif %}
+ <a href="{{ url_for('analytics') }}">Career paths</a>{% if powerbi_on %}<a href="{{ url_for('insights') }}">Insights</a>{% endif %}
+ {% if me.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin</a>{% else %}<a href="{{ url_for('edit_profile') }}">My profile</a>{% endif %}
+ <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>Log out</button></form>
+{% endif %}</nav>
+<main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main></body></html>

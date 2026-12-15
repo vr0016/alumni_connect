@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<div class="cols"><div class="card"><span class="tag">{{ e.kind }}</span><h1>{{ e.title }}</h1>
+<p class="mute">{{ e.starts_at.replace('T',' ') }}, hosted by {{ e.host }}</p><p style="white-space:pre-wrap">{{ e.description }}</p>
+{% if going and e.link and not past %}<p><a class="btn" href="{{ e.link }}" rel="noopener noreferrer" target="_blank">Join the session</a></p>{% elif e.link and not going %}<p class="small mute">The meeting link is shown after you RSVP.</p>{% endif %}
+{% if not past %}<form method="post" action="{{ url_for('event_rsvp', eid=e.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn {{ 'ghost' if going }}">{{ 'Cancel RSVP' if going else 'RSVP' }}</button></form>{% else %}<p class="mute">This event has ended.</p>{% endif %}
+{% if me.role=='admin' or me.id==e.host_id %}<form method="post" action="{{ url_for('event_delete', eid=e.id) }}" style="margin-top:.75rem"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn danger small">Delete event</button></form>{% endif %}</div>
+<div class="card"><h3>{{ att|length }} going{% if e.capacity %} of {{ e.capacity }}{% endif %}</h3><ul class="plain">{% for a in att %}<li>{{ a.name }} <span class="mute small">{{ a.role }}</span></li>{% else %}<li class="mute">Be the first to RSVP.</li>{% endfor %}</ul></div></div>{% endblock %}

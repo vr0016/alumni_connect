@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}
+<h1>Messages</h1>
+{% for c in convs %}<a class="card link" style="display:block;margin-bottom:.6rem;color:inherit" href="{{ url_for('chat', uid=c.o.id) }}"><div class="row"><strong>{{ c.o.name }}</strong>{% if c.unread %}<span class="badge">{{ c.unread }} new</span>{% endif %}</div><div class="small mute">{{ c.last[:90] or 'No messages yet' }}</div></a>
+{% else %}<div class="card">You can chat once a connection request is accepted.</div>{% endfor %}{% endblock %}

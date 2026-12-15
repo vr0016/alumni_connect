@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Resume check against alumni</h1>
+<p class="mute">Pick a company or role. We compare your resume with the skills of alumni who work there and show what you already have and what is missing.</p>
+<form method="post" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Target company</label><input name="company" value="{{ request.form.company or me.target_company }}"></div>
+<div><label>Target role</label><input name="role" value="{{ request.form.role or me.target_role }}"></div></div>
+<label>Paste your resume text</label><textarea name="resume" style="min-height:180px">{{ request.form.resume }}</textarea>
+<label>or upload a .txt file</label><input type="file" name="file" accept=".txt">
+<p><button class="btn">Compare</button></p></form>
+{% if r %}<div class="card" style="margin-top:1.25rem"><h2>{{ r.readiness }}% skill match</h2>
+<div class="bar"><i style="width:{{ r.readiness }}%"></i></div>
+<p class="mute small">Compared with {{ r.pool_size }} {{ r.label }}. Skills are read from keywords, so add the exact tool names to your resume.</p>
+<h3>Skills you already show</h3><p>{% for s,c in r.matched %}<span class="tag hit">{{ s }} ({{ c }})</span>{% else %}<span class="mute">None of the top skills were found.</span>{% endfor %}</p>
+<h3>Skills worth adding</h3><p>{% for s,c in r.gaps %}<span class="tag gap">{{ s }} ({{ c }})</span>{% else %}<span class="mute">No gaps in the top skills.</span>{% endfor %}</p>
+<p class="small mute">The number in brackets is how many of these alumni list the skill.</p>
+{% if r.contacts %}<h3>Alumni to talk to</h3><ul class="plain">{% for a in r.contacts %}<li><a href="{{ url_for('alumni_detail', uid=a.id) }}">{{ a.name }}</a>, {{ a.job_title }} at {{ a.company }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<div class="card" style="max-width:460px;margin:2rem auto"><h1>Create your account</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="n">Full name</label><input id="n" name="name" required>
+<label for="e">Email</label><input id="e" name="email" type="email" required>
+<label for="p">Password (6+ characters)</label><input id="p" name="password" type="password" minlength="6" required>
+<label for="r">I am a</label><select id="r" name="role"><option value="student">Current student</option><option value="alumni">Alumnus or alumna</option></select>
+<p class="small mute">Alumni accounts are approved by an admin before they appear in the directory.</p>
+<p><button class="btn">Sign up</button></p></form>
+<p class="small mute">Already registered? <a href="{{ url_for('login') }}">Log in</a></p></div>{% endblock %}

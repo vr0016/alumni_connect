@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_m.html" import person_card %}{% block body %}
+<h1>Find alumni</h1>
+<form class="search" method="get"><input name="q" value="{{ q }}" aria-label="Search alumni" placeholder="Describe who you want to learn from, e.g. ML engineers in Bangalore"><button class="btn">Search</button></form>
+<form class="filters" method="get"><input type="hidden" name="q" value="{{ q }}">
+<input name="company" list="cl" value="{{ company }}" placeholder="Company"><datalist id="cl">{% for c in companies %}<option value="{{ c }}">{% endfor %}</datalist>
+<select name="batch"><option value="">Any batch</option>{% for b in batches %}<option {{ 'selected' if batch==b|string }}>{{ b }}</option>{% endfor %}</select>
+<select name="branch"><option value="">Any branch</option>{% for b in branches %}<option {{ 'selected' if branch==b }}>{{ b }}</option>{% endfor %}</select>
+<button class="btn ghost">Apply filters</button></form>
+<p class="mute small">{{ results|length }} {{ 'best matches' if q else 'alumni' }}. Search understands meaning, so "ML" also finds machine learning and data science profiles.</p>
+{% if results %}<div class="grid">{% for r in results %}{{ person_card(r) }}{% endfor %}</div>
+{% else %}<div class="card">No one matches yet. Try fewer filters or a broader description, for example "software engineer in Hyderabad".</div>{% endif %}{% endblock %}

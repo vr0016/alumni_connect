@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Connection requests</h1>
+{% for c in rows %}<div class="card" style="margin-bottom:.6rem"><div class="row"><div><strong>{{ c.other_name }}</strong> <span class="tag {{ 'hit' if c.status=='accepted' }}">{{ c.status }}</span>
+{% if c.message %}<div class="small mute">{{ c.message }}</div>{% endif %}</div>
+<div class="row">{% if c.status=='accepted' %}<a class="btn small" href="{{ url_for('chat', uid=c.other_id) }}">Chat</a>{% endif %}
+{% if c.status=='pending' %}<form method="post" action="{{ url_for('request_action', cid=c.id, action='accept' if me.role=='alumni' else 'withdraw') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small {{ '' if me.role=='alumni' else 'danger' }}">{{ 'Accept' if me.role=='alumni' else 'Withdraw' }}</button></form>
+{% if me.role=='alumni' %}<form method="post" action="{{ url_for('request_action', cid=c.id, action='reject') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small ghost">Decline</button></form>{% endif %}{% endif %}</div></div></div>
+{% else %}<div class="card">No requests yet.{% if me.role=='student' %} <a href="{{ url_for('directory') }}">Find alumni to connect with</a>.{% endif %}</div>{% endfor %}{% endblock %}

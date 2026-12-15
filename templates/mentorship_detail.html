@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block body %}
+{% set is_alum = me.id == m.alumni_id %}{% set total = goals|length %}{% set gd = goals|selectattr('done')|list|length %}
+<div class="row"><h1>{{ m.sname }} and {{ m.aname }}</h1><span class="tag {{ 'hit' if m.status in ('active','completed') }}">{{ m.status }}</span></div>
+<div class="card"><strong>Goal:</strong> {{ m.goal }}
+{% if m.status=='requested' and is_alum %}<div class="row" style="margin-top:.75rem;justify-content:flex-start">
+<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='accept') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn">Accept</button></form>
+<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='decline') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn ghost">Decline</button></form></div>
+{% elif m.status=='requested' %}<p class="mute small">Waiting for {{ m.aname }} to reply.</p>{% endif %}</div>
+{% if m.status in ('active','completed') %}
+<div class="cols" style="margin-top:1.25rem"><div>
+<h2>Goals {% if total %}<span class="mute small">{{ gd }} of {{ total }} done</span>{% endif %}</h2>
+{% if total %}<div class="bar" style="margin-bottom:.6rem"><i style="width:{{ (100*gd/total)|round|int }}%"></i></div>{% endif %}
+<ul class="plain card">{% for g in goals %}<li class="row"><span class="{{ 'done' if g.done }}">{{ g.title }}</span>
+<form method="post" action="{{ url_for('goal_toggle', mid=m.id, gid=g.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn ghost small">{{ 'Reopen' if g.done else 'Mark done' }}</button></form></li>{% else %}<li class="mute">No goals yet. Add one below.</li>{% endfor %}</ul>
+{% if m.status=='active' %}<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='goal') }}" class="search"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input name="title" placeholder="e.g. Finish two ML projects" aria-label="New goal" required><button class="btn">Add goal</button></form>{% endif %}
+<h2 style="margin-top:1.25rem">Sessions</h2>
+{% for s in sessions %}<div class="card" style="margin-bottom:.6rem"><div class="row"><strong>{{ s.scheduled_at.replace('T',' ') }}</strong><span class="tag {{ 'hit' if s.status=='done' }}">{{ s.status }}</span></div>
+<div>{{ s.agenda }}</div>{% if s.status=='done' and s.notes %}<div class="small mute" style="white-space:pre-wrap">Notes: {{ s.notes }}</div>{% endif %}
+{% if s.status=='planned' and m.status=='active' %}<form method="post" action="{{ url_for('session_done', mid=m.id, sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label>Session notes and next steps</label><textarea name="notes" style="min-height:60px"></textarea><p><button class="btn small">Mark as held</button></p></form>{% endif %}</div>
+{% else %}<p class="mute">No sessions yet.</p>{% endfor %}
+{% if m.status=='active' %}<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='session') }}" class="card"><input type="hidden" name="csrf_token" value="{{ csrf }}"><h3>Schedule a session</h3>
+<div class="grid" style="grid-template-columns:1fr 2fr"><input type="datetime-local" name="scheduled_at" required aria-label="Date and time"><input name="agenda" placeholder="Agenda" aria-label="Agenda"></div><p><button class="btn">Schedule</button></p></form>{% endif %}
+</div><div>
+{% if m.status=='active' %}<div class="card"><h3>Wrap up</h3><p class="small mute">Mark the mentorship complete when you have reached the goal or agreed to stop.</p>
+<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='complete') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn danger">Complete mentorship</button></form></div>
+{% elif m.status=='completed' %}<div class="card"><h3>Feedback</h3>
+{% if fb %}<p>{{ fb.rating }} / 5</p><p class="mute">{{ fb.comment }}</p>
+{% elif not is_alum %}<form method="post" action="{{ url_for('mentorship_action', mid=m.id, action='feedback') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><label>Rating</label><select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label>What helped most?</label><textarea name="comment"></textarea><p><button class="btn">Submit feedback</button></p></form>
+{% else %}<p class="mute small">Waiting for the student's feedback.</p>{% endif %}</div>{% endif %}
+</div></div>{% endif %}{% endblock %}
