@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block body %}
+<h1>Edit your profile</h1>
+<form method="post" class="card" style="max-width:640px"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div><label>{{ 'Batch (graduation year)' }}</label><input name="batch" value="{{ p.batch or '' }}" inputmode="numeric"></div>
+<div><label>Branch</label><input name="branch" value="{{ p.branch }}" placeholder="CSE"></div></div>
+{% if me.role == 'alumni' %}
+<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Company</label><input name="company" value="{{ p.company }}"></div>
+<div><label>Role</label><input name="job_title" value="{{ p.job_title }}"></div></div>
+<label>City</label><input name="location" value="{{ p.location }}">
+<label class="inline" style="margin-top:1rem"><input type="checkbox" name="open_to_mentor" {{ 'checked' if p.open_to_mentor }}> I'm open to mentoring students</label>
+{% else %}
+<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Target role</label><input name="target_role" value="{{ p.target_role }}" placeholder="ML engineer"></div>
+<div><label>Target company</label><input name="target_company" value="{{ p.target_company }}"></div></div>{% endif %}
+<label>Skills (comma separated)</label><input name="skills" value="{{ p.skills }}" placeholder="python, sql, react">
+<label>Interests (comma separated)</label><input name="interests" value="{{ p.interests }}" placeholder="healthcare ai, hackathons">
+<label>About you</label><textarea name="bio">{{ p.bio }}</textarea>
+<label>LinkedIn URL</label><input name="linkedin" value="{{ p.linkedin }}">
+<p><button class="btn">Save profile</button> <a href="{{ url_for('dashboard') }}">Cancel</a></p></form>{% endblock %}

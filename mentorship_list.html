@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Mentorship</h1>
+{% for m in rows %}<a class="card link" style="display:block;margin-bottom:.6rem;color:inherit" href="{{ url_for('mentorship_detail', mid=m.id) }}">
+<div class="row"><strong>{{ m.other }}</strong><span class="tag {{ 'hit' if m.status in ('active','completed') }}">{{ m.status }}</span></div>
+<div class="small mute">{{ m.goal }}</div>
+{% if m.gt %}<div class="bar" style="margin-top:.4rem"><i style="width:{{ (100*m.gd/m.gt)|round|int }}%"></i></div><div class="small mute">{{ m.gd }} of {{ m.gt }} goals done, {{ m.sd }} {{ 'session' if m.sd==1 else 'sessions' }} held</div>{% endif %}</a>
+{% else %}<div class="card">No mentorships yet.{% if me.role=='student' %} <a href="{{ url_for('directory') }}">Find a mentor</a> and use Request mentorship on their profile.{% endif %}</div>{% endfor %}{% endblock %}

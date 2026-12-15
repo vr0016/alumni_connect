@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block body %}
+<div class="cols"><div class="card">
+<h1>{{ a.name }}</h1><p style="font-size:1.1rem">{{ a.job_title or 'Role not added' }}{% if a.company %} at <strong>{{ a.company }}</strong>{% endif %}</p>
+<p class="mute">{{ a.branch }}{% if a.batch %}, batch of {{ a.batch }}{% endif %}{% if a.location %}, {{ a.location }}{% endif %}</p>
+{% if a.bio %}<p>{{ a.bio }}</p>{% endif %}
+<h3>Skills</h3><p>{% for s in a.skills.split(',') if s.strip() %}<span class="tag">{{ s.strip() }}</span>{% endfor %}</p>
+{% if a.interests %}<h3>Interests</h3><p>{% for s in a.interests.split(',') if s.strip() %}<span class="tag">{{ s.strip() }}</span>{% endfor %}</p>{% endif %}
+{% if a.linkedin %}<p><a href="{{ a.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn profile</a></p>{% endif %}
+{% if rating.n %}<p class="mute">Mentee rating: {{ '%.1f'|format(rating.r) }} / 5 from {{ rating.n }} {{ 'review' if rating.n==1 else 'reviews' }}</p>{% endif %}
+</div>
+{% if me.role == 'student' %}<div>
+<div class="card"><h3>Connect</h3>
+{% if conn %}<p>Status: <strong>{{ conn.status }}</strong>{% if conn.status=='accepted' %}. <a href="{{ url_for('chat', uid=a.id) }}">Open chat</a>{% endif %}</p>
+{% else %}<form method="post" action="{{ url_for('connect', uid=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="msg">Your message</label><textarea id="msg" name="message" placeholder="Introduce yourself briefly"></textarea>
+<div class="row" style="margin-top:.5rem"><select id="purpose" style="width:auto"><option value="advice">Career advice</option><option value="referral">Referral</option><option value="mentorship">Mentorship</option><option value="interview">Interview tips</option></select>
+<button type="button" class="btn ghost small" id="draft">Draft with AI</button></div>
+<p><button class="btn">Send request</button></p></form>{% endif %}</div>
+{% if a.open_to_mentor %}<div class="card" style="margin-top:1rem"><h3>Mentorship</h3>
+{% if ment %}<p>You have a {{ ment.status }} request. <a href="{{ url_for('mentorship_detail', mid=ment.id) }}">View</a></p>
+{% else %}<form method="post" action="{{ url_for('mentorship_request', uid=a.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label for="goal">What do you want to achieve?</label><textarea id="goal" name="goal" required placeholder="Crack ML engineer interviews by March"></textarea>
+<p><button class="btn">Request mentorship</button></p></form>{% endif %}</div>{% endif %}
+</div>
+<script>
+document.getElementById('draft')?.addEventListener('click',async e=>{
+ e.target.disabled=true;e.target.textContent='Drafting...';
+ const fd=new FormData();fd.append('alumni_id','{{ a.id }}');fd.append('purpose',document.getElementById('purpose').value);
+ const r=await fetch('{{ url_for("ai_intro") }}',{method:'POST',body:fd,headers:{'X-CSRF-Token':'{{ csrf }}'}});
+ const j=await r.json();document.getElementById('msg').value=j.text;e.target.disabled=false;e.target.textContent='Redraft';});
+</script>{% endif %}</div>{% endblock %}

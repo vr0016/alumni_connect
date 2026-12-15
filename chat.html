@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ o.name }}</h1><p class="mute">{{ o.job_title }}{% if o.company %} at {{ o.company }}{% endif %}</p>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form id="f" class="search"><input name="body" autocomplete="off" placeholder="Write a message" aria-label="Message" required><button class="btn">Send</button></form>
+<script>
+const box=document.getElementById('msgs'),T='{{ csrf }}';let last=-1;
+async function load(){const r=await fetch('{{ url_for("chat_messages", uid=o.id) }}');const j=await r.json();if(j.length===last)return;last=j.length;
+ box.innerHTML='';j.forEach(m=>{const d=document.createElement('div');d.className='msg'+(m.mine?' mine':'');d.textContent=m.body;const t=document.createElement('time');t.textContent=m.at;d.appendChild(t);box.appendChild(d)});box.scrollTop=box.scrollHeight}
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target);
+ await fetch('{{ url_for("chat_send", uid=o.id) }}',{method:'POST',body:fd,headers:{'X-CSRF-Token':T}});e.target.reset();load()});
+load();setInterval(load,4000);
+</script>{% endblock %}

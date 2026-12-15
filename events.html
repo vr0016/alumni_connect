@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% macro ev(e) %}
+<a class="card link" style="display:block;margin-bottom:.6rem;color:inherit" href="{{ url_for('event_detail', eid=e.id) }}"><div class="row"><h3 style="margin:0">{{ e.title }}</h3><span class="tag">{{ e.kind }}</span></div>
+<div class="small mute">{{ e.starts_at.replace('T',' ') }}, hosted by {{ e.host }}. {{ e.going }} going{% if e.capacity %} of {{ e.capacity }}{% endif %}{% if e.mine %}. <strong>You're going</strong>{% endif %}</div></a>{% endmacro %}
+{% block body %}
+<div class="row"><h1>Events and webinars</h1>{% if me.role=='admin' or (me.role=='alumni' and me.verified) %}<a class="btn" href="{{ url_for('event_new') }}">Host an event</a>{% endif %}</div>
+{% for e in upcoming %}{{ ev(e) }}{% else %}<div class="card">No upcoming events.{% if me.role=='alumni' %} Host the first one.{% endif %}</div>{% endfor %}
+{% if past %}<h2 style="margin-top:1.5rem">Past events</h2>{% for e in past %}{{ ev(e) }}{% endfor %}{% endif %}{% endblock %}

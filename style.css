@@ -1,0 +1,44 @@
+:root{--ink:#10243E;--teal:#0F766E;--teal-d:#0B5A54;--amber:#F2B134;--bg:#F4F6F8;--card:#fff;--line:#D9DFE6;--mute:#5B6B7D;--bad:#B42318;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:600;line-height:1.2;margin:0 0 .5rem}
+h1{font-size:2rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+nav{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.1rem;padding:.7rem 1.25rem}
+nav a{color:#D5DEE9;font-size:.95rem}nav a:hover{color:#fff;text-decoration:none}
+nav .brand{font-family:"Newsreader",Georgia,serif;font-size:1.3rem;color:#fff;margin-right:auto;font-weight:600}
+nav form{display:inline;margin:0}
+nav button{background:none;border:0;color:#D5DEE9;font:inherit;cursor:pointer;padding:0}
+.badge{background:var(--amber);color:var(--ink);border-radius:99px;font-size:.75rem;padding:0 .45rem;font-weight:700;margin-left:.2rem}
+main{max-width:1060px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.cols{display:grid;gap:1.25rem;grid-template-columns:2fr 1fr}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem}
+.card.link:hover{border-color:var(--teal)}
+.mute{color:var(--mute)}.small{font-size:.88rem}
+.tag{display:inline-block;background:#E7EEF5;border-radius:6px;padding:.05rem .5rem;font-size:.82rem;margin:0 .25rem .25rem 0}
+.tag.hit{background:#D8F0EC;color:var(--teal-d)}.tag.gap{background:#FCEBC8}
+input,select,textarea{width:100%;font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}label{display:block;font-weight:600;font-size:.92rem;margin:.8rem 0 .25rem}
+label.inline{display:flex;gap:.5rem;align-items:center;font-weight:500}label.inline input{width:auto}
+.btn,button.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--teal-d);text-decoration:none}
+.btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}.btn.danger{background:var(--bad)}.btn.small{padding:.3rem .7rem;font-size:.88rem}
+.flash{background:#FFF4D6;border:1px solid var(--amber);border-radius:8px;padding:.6rem .9rem;margin-bottom:1rem}
+.search{display:flex;gap:.5rem;margin:.5rem 0 1rem}.search input{font-size:1.15rem;padding:.8rem 1rem;border-width:2px;border-color:var(--ink)}
+.filters{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:1.25rem}
+.score{height:6px;background:#E7EEF5;border-radius:4px;overflow:hidden;margin:.4rem 0}.score i{display:block;height:100%;background:var(--teal)}
+.bar{height:8px;background:#E7EEF5;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber)}
+.row{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stat{font-family:"Newsreader",Georgia,serif;font-size:2rem;line-height:1}
+.stats{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:1.25rem}
+.msgs{height:55vh;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.msg{max-width:75%;padding:.5rem .8rem;border-radius:12px;background:#E7EEF5;align-self:flex-start;white-space:pre-wrap}
+.msg.mine{background:var(--teal);color:#fff;align-self:flex-end}
+.msg time{display:block;font-size:.72rem;opacity:.7}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:.5rem 0;border-bottom:1px solid var(--line)}ul.plain li:last-child{border:0}
+.done{text-decoration:line-through;color:var(--mute)}
+canvas{max-height:300px}
+@media(prefers-reduced-motion:no-preference){.score i,.bar i{transition:width .4s}}
