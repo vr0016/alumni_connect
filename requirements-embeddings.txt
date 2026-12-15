@@ -1,0 +1,2 @@
+# optional: dense embeddings for hybrid retrieval (then set USE_EMBEDDINGS=1). Needs ~300 MB RAM.
+fastembed>=0.3

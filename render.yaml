@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: alumni-connect
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-prod.txt
+    startCommand: python seed.py --if-empty && gunicorn app:app --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL       # paste your Neon connection string when prompted
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: SHOW_DEMO_LOGINS
+        value: "1"
+      - key: LLM_BASE_URL       # optional chatbot LLM, leave blank to skip
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: POWERBI_EMBED_URL   # optional, see POWERBI.md
+        sync: false
